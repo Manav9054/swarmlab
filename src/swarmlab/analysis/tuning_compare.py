@@ -7,6 +7,27 @@ import optuna
 from swarmlab.problems.tuning import HyperparameterTuning
 
 optuna.logging.set_verbosity(optuna.logging.WARNING)
+class Recorder:
+    """Wraps a tuning problem and logs every model evaluation as (settings, error)."""
+
+    def __init__(self, problem: HyperparameterTuning):
+        self.problem = problem
+        self.trials: list[tuple[dict, float]] = []
+
+    dim = property(lambda self: self.problem.dim)
+    bounds = property(lambda self: self.problem.bounds)
+    params = property(lambda self: self.problem.params)
+
+    def decode(self, x) -> dict:
+        return self.problem.decode(x)
+
+    def error(self, params: dict) -> float:
+        e = self.problem.error(params)
+        self.trials.append((dict(params), e))
+        return e
+
+    def __call__(self, x) -> float:
+        return self.error(self.problem.decode(x))
 
 
 def run_random(problem: HyperparameterTuning, budget: int, seed: int) -> tuple[float, dict]:

@@ -3,7 +3,13 @@ import pytest
 from sklearn.datasets import load_breast_cancer
 
 from swarmlab import PSO
-from swarmlab.analysis.tuning_compare import compare, run_optuna, run_random, run_swarm
+from swarmlab.analysis.tuning_compare import (
+    Recorder,
+    compare,
+    run_optuna,
+    run_random,
+    run_swarm,
+)
 from swarmlab.problems.tuning import HyperparameterTuning, Param
 
 
@@ -69,3 +75,25 @@ def test_compare_returns_one_score_per_seed(problem):
     out = compare(problem, budget=12, seeds=[0, 1], swarms={"PSO": PSO})
     assert set(out) == {"Random search", "Optuna (TPE)", "PSO"}
     assert all(len(v) == 2 for v in out.values())
+
+def test_recorder_logs_every_evaluation(problem):
+    rec = Recorder(problem)
+    run_random(rec, 7, 0)
+    assert len(rec.trials) == 7
+    run_optuna(rec, 5, 0)
+    assert len(rec.trials) == 12
+    params, err = rec.trials[0]
+    assert set(params) == {"C", "gamma"} and 0.0 <= err <= 1.0
+
+
+def test_recorder_counts_swarm_evaluations(problem):
+    rec = Recorder(problem)
+    run_swarm(rec, 12, 0, PSO, n_agents=4)  # 4 agents x (2 + 1) rounds = 12
+    assert len(rec.trials) == 12
+
+
+def test_holdout_error_uses_unseen_patients(problem):
+    X, y = load_breast_cancer(return_X_y=True)
+    p = HyperparameterTuning(X[:300], y[:300], cv=3)
+    err = p.holdout_error({"C": 10.0, "gamma": 0.01}, X[300:], y[300:])
+    assert 0.0 <= err <= 0.2

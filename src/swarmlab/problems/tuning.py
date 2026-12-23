@@ -81,6 +81,11 @@ class HyperparameterTuning:
             self._cache[key] = float(1.0 - acc)
         return self._cache[key]
 
+    def holdout_error(self, params: dict, X_test, y_test) -> float:
+        """Error on patients the search never saw: train on all training data, test on these."""
+        model = _build(self.model, params).fit(self.X, self.y)
+        return float(1.0 - model.score(np.asarray(X_test, dtype=float), y_test))
+
     def __call__(self, x) -> float:
         """Fitness of a point in the unit cube (lower is better)."""
         return self.error(self.decode(x))

@@ -10,7 +10,6 @@ Data scaling happens inside each cross-validation fold, so no information leaks 
 fold into training.
 """
 from __future__ import annotations
-from xml.parsers.expat import model
 
 import numpy as np
 from sklearn.base import clone
