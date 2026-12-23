@@ -22,17 +22,24 @@ class BinaryPSO(Optimizer):
 
     def __init__(self, n_agents: int = 30, max_iter: int = 100, seed: int | None = None,
                  w: float = 0.9, w_end: float = 0.4, c1: float = 2.0, c2: float = 2.0,
-                 v_max: float = 6.0):
+                 v_max: float = 6.0,
+                 start_density: float | tuple[float, float] = 0.5):
         super().__init__(n_agents, max_iter, seed)
         if v_max <= 0:
             raise ValueError("v_max must be positive")
         self.w, self.w_end, self.c1, self.c2, self.v_max = w, w_end, c1, c2, v_max
+        self.start_density = start_density
 
     def optimize(self, func: Callable[[np.ndarray], float], bounds) -> Result:
         n_bits = len(self._check_bounds(bounds))
         rng = np.random.default_rng(self.seed)
 
-        x = (rng.random((self.n_agents, n_bits)) < 0.5).astype(float)  # random bits
+        # starting bits: one share of 1-bits for everyone, or (low, high) to give each particle its own
+        if isinstance(self.start_density, tuple):
+            density = rng.uniform(*self.start_density, (self.n_agents, 1))
+        else:
+            density = self.start_density
+        x = (rng.random((self.n_agents, n_bits)) < density).astype(float)
         v = rng.uniform(-1.0, 1.0, (self.n_agents, n_bits))
         f = self._evaluate(func, x)
         n_evals = self.n_agents

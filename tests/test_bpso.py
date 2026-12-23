@@ -63,3 +63,21 @@ def test_beats_random_guessing_on_the_same_budget():
 def test_invalid_arguments(kw):
     with pytest.raises(ValueError):
         BinaryPSO(**kw)
+
+def test_sparse_start_begins_with_few_ones():
+    seen = []
+
+    def spy(bits):
+        seen.append(bits.sum())
+        return float(bits.sum())
+
+    swarm = BinaryPSO(n_agents=20, max_iter=1, seed=0, start_density=0.05)
+    swarm.optimize(spy, np.tile([0.0, 1.0], (200, 1)))
+    assert np.mean(seen[:20]) < 20  # about 10 of 200 bits, far below the usual 100
+
+
+def test_start_density_range_gives_each_particle_its_own_share():
+    ones = []
+    BinaryPSO(n_agents=40, max_iter=1, seed=0, start_density=(0.01, 0.9)).optimize(
+        lambda bits: ones.append(bits.sum()) or 0.0, np.tile([0.0, 1.0], (100, 1)))
+    assert np.std(ones[:40]) > 10  # sizes are spread out, not all near 50
