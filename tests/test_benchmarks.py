@@ -24,3 +24,13 @@ def test_optimum_is_a_minimum(name):
 
 def test_bounds_shape():
     assert BENCHMARKS["Sphere"].bounds(7).shape == (7, 2)
+
+def test_shifted_moves_the_minimum_and_keeps_its_value():
+    from swarmlab.problems.benchmarks import shifted
+
+    for name in ("Sphere", "Rastrigin", "Ackley", "Griewank"):
+        b = shifted(BENCHMARKS[name], 0.5)
+        best = np.full(5, b.optimum_at)
+        assert abs(b.func(best) - b.optimum) < 1e-9
+        assert b.low < b.optimum_at < b.high
+        assert b.func(np.zeros(5)) > b.optimum + 1e-6  # the old centre is no longer the best

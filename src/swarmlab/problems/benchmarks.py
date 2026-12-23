@@ -63,3 +63,19 @@ BENCHMARKS: dict[str, Benchmark] = {
     "Schwefel": Benchmark("Schwefel", schwefel, -500.0, 500.0, 0.0, 420.9687,
                           "Deceptive: best minimum is far from the next best."),
 }
+
+
+def shifted(benchmark: Benchmark, fraction: float = 0.5) -> Benchmark:
+    """The same problem with its best answer moved away from the centre of the search area.
+
+    Every coordinate of the minimiser moves by `fraction` of the half-width of the bounds.
+    The shape of the landscape is unchanged, only where the best point sits.
+    """
+    shift = fraction * (benchmark.high - benchmark.low) / 2
+    func = benchmark.func
+
+    def moved(x: np.ndarray) -> float:
+        return func(np.asarray(x, dtype=float) - shift)
+
+    return Benchmark(f"{benchmark.name} (shifted)", moved, benchmark.low, benchmark.high,
+                     benchmark.optimum, benchmark.optimum_at + shift, benchmark.description)
