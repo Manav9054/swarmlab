@@ -1,3 +1,9 @@
+import sys
+from pathlib import Path
+
+# the hosted app runs straight from the repository, so point Python at the source folder
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
+
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go

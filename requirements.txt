@@ -1,1 +1,8 @@
--e
+numpy
+scipy
+pandas
+scikit-learn
+plotly
+streamlit
+optuna
+pillow

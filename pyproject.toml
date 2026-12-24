@@ -24,3 +24,6 @@ select = ["E", "F", "I"]
 
 [project.optional-dependencies]
 dev = ["pytest>=7", "ruff>=0.4"]
+
+[tool.ruff.lint.per-file-ignores]
+"app/pages/*" = ["E402"]
