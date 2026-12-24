@@ -92,6 +92,84 @@ def swarm_animation(bench: Benchmark, history: History, max_frames: int = 120) -
     )
     return fig
 
+def _height(values) -> np.ndarray:
+    """Heights used for drawing the 3D landscape. A square root keeps very tall functions readable."""
+    return np.sqrt(np.maximum(np.asarray(values, dtype=float), 0.0))
+
+
+def swarm_animation_3d(bench: Benchmark, history: History, max_frames: int = 90,
+                       grid: int = 61) -> go.Figure:
+    """Animated 3D landscape: the particles fly over the surface, the red diamond is the best so far.
+
+    Heights are drawn as the square root of the function value, so tall functions stay readable.
+    """
+    n = len(history.positions)
+    step = max(1, int(np.ceil(n / max_frames)))
+    idx = list(range(0, n, step))
+    if idx[-1] != n - 1:
+        idx.append(n - 1)
+
+    xs = np.linspace(bench.low, bench.high, grid)
+    z = _height([[bench.func(np.array([x, y])) for x in xs] for y in xs])
+    lift = 0.08 * float(z.max() - z.min())  # float the dots slightly above the surface
+
+    surface = go.Surface(
+        x=xs, y=xs, z=z, colorscale="Viridis", showscale=False, opacity=0.96, hoverinfo="skip",
+        contours=dict(z=dict(show=True, usecolormap=True, project_z=True)),
+        lighting=dict(ambient=0.7, diffuse=0.8, specular=0.2, roughness=0.6))
+
+    def particle_trace(i):
+        p = history.positions[i]
+        return go.Scatter3d(x=p[:, 0], y=p[:, 1], z=_height(history.scores[i]) + lift, mode="markers",
+                            name="particles", hoverinfo="skip",
+                            marker=dict(size=5, color="#ffffff", line=dict(width=1.5, color="#111")))
+
+    def best_trace(i):
+        b = history.best_position[i]
+        return go.Scatter3d(x=[b[0]], y=[b[1]], z=[float(_height(history.best_score[i])) + 2 * lift],
+                            mode="markers", name="best so far", hoverinfo="skip",
+                            marker=dict(size=10, color="#e63946", symbol="diamond",
+                                        line=dict(width=1, color="#fff")))
+
+    def shadow_trace(i):
+        # the same dots pressed flat onto the floor, so they stay visible when they sink into a narrow dip
+        p = history.positions[i]
+        return go.Scatter3d(x=p[:, 0], y=p[:, 1], z=np.zeros(len(p)), mode="markers", hoverinfo="skip",
+                            name="shadow", marker=dict(size=3, color="#e63946", opacity=0.8))
+
+    fig = go.Figure(
+        data=[surface, particle_trace(0), best_trace(0), shadow_trace(0)],
+        frames=[go.Frame(data=[particle_trace(i), best_trace(i), shadow_trace(i)], traces=[1, 2, 3],
+                         name=str(i)) for i in idx],
+    )
+    fig.update_layout(
+        title=f"{bench.name}: swarm search (3D)",
+        scene=dict(
+            xaxis=dict(title="x1", showbackground=False), yaxis=dict(title="x2", showbackground=False),
+            zaxis=dict(title="height", showbackground=False, showticklabels=False),
+            aspectmode="manual", aspectratio=dict(x=1, y=1, z=0.55),
+            camera=dict(eye=dict(x=0.95, y=-0.95, z=1.25))),
+        height=600, margin=dict(l=0, r=0, t=50, b=0), showlegend=False,
+        updatemenus=[dict(type="buttons", direction="left", x=0.0, y=0.02, showactive=False,
+                          buttons=[
+                              dict(label="Play", method="animate",
+                                   args=[None, dict(frame=dict(duration=80, redraw=True),
+                                                    fromcurrent=True, transition=dict(duration=0))]),
+                              dict(label="Pause", method="animate",
+                                   args=[[None], dict(frame=dict(duration=0, redraw=True),
+                                                      mode="immediate")]),
+                          ])],
+        # the slider's own tick labels are hidden; the label of the current step shows the best score
+        sliders=[dict(active=0, x=0.15, len=0.8, y=0.02, font=dict(color="rgba(0,0,0,0)", size=1),
+                      currentvalue=dict(prefix="iteration ", font=dict(size=14, color="#444")),
+                      steps=[dict(method="animate", label=f"{i}   |   best = {history.best_score[i]:.4g}",
+                                  args=[[str(i)], dict(mode="immediate",
+                                                       frame=dict(duration=0, redraw=True),
+                                                       transition=dict(duration=0))])
+                             for i in idx])],
+    )
+    return fig
+
 
 def convergence_plot(curves: dict[str, list[float]], log_y: bool = True) -> go.Figure:
     fig = go.Figure()

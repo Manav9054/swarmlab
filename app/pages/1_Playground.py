@@ -7,7 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 import streamlit as st
 
 from swarmlab import BENCHMARKS, PSO
-from swarmlab.analysis.plots import convergence_plot, swarm_animation
+from swarmlab.analysis.plots import convergence_plot, swarm_animation, swarm_animation_3d
 
 st.set_page_config(page_title="Playground | SwarmLab", page_icon="🐝", layout="wide")
 st.title("Playground")
@@ -50,7 +50,14 @@ res = run_pso(fname, n_agents, max_iter, w, c1, c2, topology, decay, seed)
 # ---- main area: animation on the left, numbers on the right ----
 left, right = st.columns([3, 2])
 with left:
-    st.plotly_chart(swarm_animation(bench, res.history), width="stretch")
+    view = st.radio("View", ["3D landscape", "Flat map"], horizontal=True)
+    if view == "3D landscape":
+        st.plotly_chart(swarm_animation_3d(bench, res.history), width="stretch")
+        st.caption("Drag to rotate, scroll to zoom. White dots are particles, the red diamond is the best "
+                   "position so far, and the red dots on the floor show the same particles from above. "
+                   "Heights are drawn as the square root of the function value.")
+    else:
+        st.plotly_chart(swarm_animation(bench, res.history), width="stretch")
 with right:
     st.metric("Best score found", f"{res.best_score:.3g}",
               delta=f"{res.best_score - bench.optimum:.3g} from the true optimum",
