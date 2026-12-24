@@ -21,3 +21,6 @@ line-length = 110
 
 [tool.ruff.lint]
 select = ["E", "F", "I"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "ruff>=0.4"]
