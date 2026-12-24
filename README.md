@@ -1,5 +1,9 @@
 # SwarmLab
 
+[![tests](https://github.com/Manav9054/swarmlab/actions/workflows/tests.yml/badge.svg)](https://github.com/Manav9054/swarmlab/actions)
+
+**Live app:** [swarmlab-efm3pdhbqnav5pwujccetg.streamlit.app](https://swarmlab-efm3pdhbqnav5pwujccetg.streamlit.app)
+
 An interactive lab for swarm intelligence. The algorithms are written from scratch in NumPy, covered by automated tests, and explored through a Streamlit web app. Every claim below comes from a script in this repository that you can rerun.
 
 ![Particle swarm searching the Rastrigin landscape](docs/playground.png)
@@ -7,7 +11,7 @@ An interactive lab for swarm intelligence. The algorithms are written from scrat
 ## What is in it
 
 - **Algorithms from scratch:** Particle Swarm Optimisation (PSO), Grey Wolf Optimiser (GWO), Artificial Bee Colony (ABC) and Binary PSO for yes/no choices.
-- **Playground:** watch a swarm search a 2D landscape and change its settings with sliders.
+- **Playground:** watch a swarm search a 2D landscape, in 3D or on a flat map, and change its settings with sliders.
 - **Algorithm Battle:** run several algorithms on the same problem many times and compare them.
 - **Feature Selection Lab:** a swarm picks which breast-cancer measurements to keep, scored on patients it never saw.
 - **Tuning Lab:** a swarm tunes a support vector machine, compared with Optuna and random search.
@@ -83,4 +87,4 @@ tests/          pytest suite
 
 ## Status
 
-Work in progress. Still to come: a results page and an explanation page in the app, an automatic test run on GitHub, and a live deployment.
+Work in progress. The live app, the 3D Playground and the automatic tests are done. Still to come: a results page and an explanation page in the app.
