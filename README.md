@@ -16,6 +16,7 @@ An interactive lab for swarm intelligence. The algorithms are written from scrat
 - **Feature Selection Lab:** a swarm picks which breast-cancer measurements to keep, scored on patients it never saw.
 - **Tuning Lab:** - **Tuning Lab:** a swarm tunes a support vector machine, compared with Optuna and random search.
 - **Results Explorer:** browse the saved experiment results, with the statistics behind each finding.
+- **Learn:** how each algorithm works in plain words, with an interactive diagram and a glossary.
 - **Statistics tools:** repeated runs, Friedman and paired Wilcoxon tests with Holm correction.
 
 ## What I found
@@ -88,4 +89,4 @@ tests/          pytest suite
 
 ## Status
 
-Work in progress. The live app, the 3D Playground, the Results Explorer and the automatic tests are done. Still to come: an explanation page in the app.
+The app is complete: all six pages are live and covered by automatic checks on every push. A short report and a demo video are still to come.

@@ -170,6 +170,56 @@ def swarm_animation_3d(bench: Benchmark, history: History, max_frames: int = 90,
     )
     return fig
 
+def pso_step_figure(w: float, c1: float, c2: float, r1: float, r2: float) -> tuple[go.Figure, np.ndarray]:
+    """One PSO move for one particle, drawn as three arrows that add up to the new position.
+
+    The scene is fixed: only the settings and the two random numbers change. In the real algorithm every
+    coordinate gets its own random numbers. Here one pair is used so the picture stays readable.
+    """
+    x = np.array([-3.0, -2.0])      # where the particle is now
+    v = np.array([1.5, -0.5])       # where it was heading
+    own_best = np.array([1.0, 2.5])
+    swarm_best = np.array([3.0, -1.0])
+
+    momentum = w * v
+    own_pull = c1 * r1 * (own_best - x)
+    swarm_pull = c2 * r2 * (swarm_best - x)
+    p1 = x + momentum
+    p2 = p1 + own_pull
+    new_x = p2 + swarm_pull
+
+    fig = go.Figure()
+    for start, end, colour, label in (
+        (x, p1, "#7f7f7f", "momentum (keep going)"),
+        (p1, p2, "#1f77b4", "pull towards its own best"),
+        (p2, new_x, "#e63946", "pull towards the swarm's best"),
+    ):
+        fig.add_trace(go.Scatter(x=[start[0], end[0]], y=[start[1], end[1]], mode="lines",
+                                 line=dict(color=colour, width=4), name=label))
+        fig.add_annotation(x=end[0], y=end[1], ax=start[0], ay=start[1], xref="x", yref="y",
+                           axref="x", ayref="y", showarrow=True, arrowhead=3, arrowsize=1.0,
+                           arrowwidth=4, arrowcolor=colour)
+    for point, label, symbol, colour, where in (
+        (x, "particle now", "circle", "#111111", "top center"),
+        (own_best, "its own best so far", "diamond", "#1f77b4", "top center"),
+        (swarm_best, "swarm's best so far", "star", "#e63946", "bottom center"),
+    ):
+        fig.add_trace(go.Scatter(x=[point[0]], y=[point[1]], mode="markers+text", text=[label],
+                                 textposition=where, showlegend=False, hoverinfo="skip",
+                                 marker=dict(size=14, symbol=symbol, color=colour)))
+    fig.add_trace(go.Scatter(x=[new_x[0]], y=[new_x[1]], mode="markers+text", text=["new position"],
+                             textposition="middle right", showlegend=False, hoverinfo="skip",
+                             marker=dict(size=14, symbol="circle-open", color="#2a9d8f",
+                                         line=dict(width=3, color="#2a9d8f"))))
+    pts = np.array([x, p1, p2, new_x, own_best, swarm_best])
+    lo, hi = pts.min(axis=0) - 1.5, pts.max(axis=0) + 1.5  # room for the labels
+    hi[0] += 2.5  # the 'new position' label sits to the right of its marker
+    fig.update_layout(height=480, margin=dict(l=0, r=0, t=10, b=0),
+                      xaxis=dict(visible=False, range=[lo[0], hi[0]]),
+                      yaxis=dict(visible=False, range=[lo[1], hi[1]], scaleanchor="x"),
+                      legend=dict(orientation="h", y=-0.05))
+    return fig, new_x
+
 
 def convergence_plot(curves: dict[str, list[float]], log_y: bool = True) -> go.Figure:
     fig = go.Figure()
