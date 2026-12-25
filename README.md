@@ -14,7 +14,8 @@ An interactive lab for swarm intelligence. The algorithms are written from scrat
 - **Playground:** watch a swarm search a 2D landscape, in 3D or on a flat map, and change its settings with sliders.
 - **Algorithm Battle:** run several algorithms on the same problem many times and compare them.
 - **Feature Selection Lab:** a swarm picks which breast-cancer measurements to keep, scored on patients it never saw.
-- **Tuning Lab:** a swarm tunes a support vector machine, compared with Optuna and random search.
+- **Tuning Lab:** - **Tuning Lab:** a swarm tunes a support vector machine, compared with Optuna and random search.
+- **Results Explorer:** browse the saved experiment results, with the statistics behind each finding.
 - **Statistics tools:** repeated runs, Friedman and paired Wilcoxon tests with Holm correction.
 
 ## What I found
@@ -87,4 +88,4 @@ tests/          pytest suite
 
 ## Status
 
-Work in progress. The live app, the 3D Playground and the automatic tests are done. Still to come: a results page and an explanation page in the app.
+Work in progress. The live app, the 3D Playground, the Results Explorer and the automatic tests are done. Still to come: an explanation page in the app.

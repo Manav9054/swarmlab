@@ -19,6 +19,7 @@ Use the **sidebar** to open a page:
 - **Feature Selection Lab:** a swarm picks which breast-cancer measurements to keep, and the result
   is checked on patients it never saw.
 - **Tuning Lab:** a swarm tunes a support vector machine, compared with Optuna and random search.
+- **Results Explorer:** the saved results of the experiments, with the statistics behind each claim.
 """
 )
 
