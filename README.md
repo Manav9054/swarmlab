@@ -2,7 +2,7 @@
 
 [![tests](https://github.com/Manav9054/swarmlab/actions/workflows/tests.yml/badge.svg)](https://github.com/Manav9054/swarmlab/actions)
 
-**Live app:** [swarmlab-efm3pdhbqnav5pwujccetg.streamlit.app](https://swarmlab-efm3pdhbqnav5pwujccetg.streamlit.app)
+**Live app:** [swarmlab.streamlit.app](https://swarmlab.streamlit.app) (if it is asleep, click the button to wake it; it takes a minute or so)
 
 An interactive lab for swarm intelligence. The algorithms are written from scratch in NumPy, covered by automated tests, and explored through a Streamlit web app. Every claim below comes from a script in this repository that you can rerun.
 
